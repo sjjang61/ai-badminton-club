@@ -1,0 +1,8 @@
+{
+  "name": "SmashPoint - 배드민턴 동호회",
+  "description": "배드민턴 동호회 회원 관리, 경기 일정 및 실력 분석을 위한 올인원 커뮤니티 플랫폼입니다.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
