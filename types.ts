@@ -12,7 +12,12 @@ export enum AppTab {
   NEWS_DETAIL = 'news_detail',
   EVENT_DETAIL = 'event_detail',
   JOIN_MATCH = 'join_match',
-  CREATE_ACTION = 'create_action'
+  CREATE_ACTION = 'create_action',
+  CREATE_MATCH = 'create_match',
+  WRITE_POST = 'write_post',
+  RECORD_SCORE = 'record_score',
+  SETTINGS_ACCOUNT = 'settings_account',
+  SETTINGS_NOTI = 'settings_noti'
 }
 
 export interface Member {

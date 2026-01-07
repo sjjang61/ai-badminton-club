@@ -15,6 +15,8 @@ const MOCK_MEMBERS: Member[] = [
 const MemberList: React.FC = () => {
   const [filter, setFilter] = useState('전체');
   const [search, setSearch] = useState('');
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
 
   const filteredMembers = MOCK_MEMBERS.filter(m => {
     const matchesFilter = filter === '전체' || m.group === filter || (filter === '운영진' && m.isExecutive);
@@ -33,7 +35,12 @@ const MemberList: React.FC = () => {
             <span className="material-symbols-outlined text-2xl">arrow_back</span>
           </button>
           <h1 className="text-lg font-bold">회원 목록</h1>
-          <button className="text-primary font-bold text-sm hover:opacity-80">초대</button>
+          <button 
+            onClick={() => setIsInviteOpen(true)}
+            className="text-primary font-bold text-sm hover:opacity-80 px-2 py-1"
+          >
+            초대
+          </button>
         </div>
         <div className="px-4 py-2">
           <div className="relative group">
@@ -67,7 +74,9 @@ const MemberList: React.FC = () => {
               <span className="bg-primary/20 text-primary text-[8px] px-2 py-0.5 rounded font-bold uppercase">관리자</span>
             </div>
             {executives.map(member => (
-              <MemberCard key={member.id} member={member} />
+              <div key={member.id} onClick={() => setSelectedMember(member)}>
+                <MemberCard member={member} />
+              </div>
             ))}
           </div>
         )}
@@ -82,23 +91,99 @@ const MemberList: React.FC = () => {
               </div>
             </div>
             {regulars.map(member => (
-              <MemberCard key={member.id} member={member} />
+              <div key={member.id} onClick={() => setSelectedMember(member)}>
+                <MemberCard member={member} />
+              </div>
             ))}
           </div>
         )}
-
-        <div className="py-10 flex flex-col items-center justify-center text-gray-600">
-          <span className="material-symbols-outlined text-4xl mb-2 opacity-20">sports_tennis</span>
-          <p className="text-xs">목록 끝</p>
-        </div>
       </main>
+
+      {/* Member Detail Modal */}
+      {selectedMember && (
+        <div className="fixed inset-0 z-[100] flex items-end justify-center px-4 pb-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="w-full max-w-md bg-surface border border-white/10 rounded-[32px] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-500">
+            <div className="p-8 text-center relative">
+              <button 
+                onClick={() => setSelectedMember(null)}
+                className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+              
+              <div className="w-24 h-24 rounded-full border-4 border-primary/30 p-1 mx-auto mb-4">
+                <img src={selectedMember.avatar} className="w-full h-full rounded-full object-cover" alt="av" />
+              </div>
+              <h2 className="text-2xl font-black text-white">{selectedMember.name}</h2>
+              <p className="text-primary text-xs font-bold uppercase tracking-widest mt-1">{selectedMember.role} • {selectedMember.group}</p>
+              
+              <div className="mt-8 grid grid-cols-2 gap-3">
+                <div className="bg-background-dark/50 p-4 rounded-2xl border border-white/5">
+                  <p className="text-[10px] text-zinc-500 font-bold uppercase mb-1">가입일</p>
+                  <p className="text-sm font-bold text-white">{selectedMember.joinedDate}년</p>
+                </div>
+                <div className="bg-background-dark/50 p-4 rounded-2xl border border-white/5">
+                  <p className="text-[10px] text-zinc-500 font-bold uppercase mb-1">특기</p>
+                  <p className="text-sm font-bold text-white truncate">{selectedMember.specialty || '올라운더'}</p>
+                </div>
+              </div>
+
+              <div className="mt-6 p-4 bg-primary/5 rounded-2xl border border-primary/10 italic text-zinc-400 text-sm">
+                "{selectedMember.quote || '최선을 다해 경기에 임하겠습니다!'}"
+              </div>
+
+              <button className="w-full mt-8 py-4 bg-primary text-black font-black rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2">
+                <span className="material-symbols-outlined">chat_bubble</span>
+                1:1 메시지 보내기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Invite Modal */}
+      {isInviteOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center px-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+          <div className="w-full max-w-md bg-surface border border-white/10 rounded-[40px] p-8 text-center space-y-6 shadow-2xl">
+            <div className="w-20 h-20 bg-primary/20 rounded-3xl flex items-center justify-center mx-auto">
+              <span className="material-symbols-outlined text-primary text-4xl filled">person_add</span>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-black text-white">클럽에 초대하기</h3>
+              <p className="text-sm text-zinc-400">함께 스매시를 즐길 친구를 초대하세요!</p>
+            </div>
+            
+            <div className="bg-background-dark rounded-3xl p-6 space-y-4 border border-white/5">
+              <div className="w-32 h-32 bg-white rounded-2xl mx-auto p-2">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SmashPointInvite" className="w-full h-full" alt="QR" />
+              </div>
+              <div>
+                <p className="text-[10px] text-zinc-600 font-bold uppercase mb-1">Invite Code</p>
+                <p className="text-xl font-black text-primary tracking-widest">SMASH-77-POINT</p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button className="flex-1 py-4 bg-zinc-800 rounded-2xl font-bold text-sm">링크 복사</button>
+              <button className="flex-1 py-4 bg-primary text-black font-black rounded-2xl text-sm">공유하기</button>
+            </div>
+            
+            <button 
+              onClick={() => setIsInviteOpen(false)}
+              className="text-zinc-500 font-bold text-sm pt-2 hover:text-white"
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 const MemberCard: React.FC<{ member: Member }> = ({ member }) => {
   return (
-    <div className="flex items-center p-3 gap-4 rounded-xl bg-surface border border-white/5 hover:border-primary/30 transition-all group">
+    <div className="flex items-center p-3 gap-4 rounded-xl bg-surface border border-white/5 hover:border-primary/30 transition-all group cursor-pointer active:scale-[0.98]">
       <div className="relative shrink-0">
         <div 
           className="w-14 h-14 rounded-full bg-cover bg-center ring-2 ring-transparent group-hover:ring-primary/50 transition-all" 
@@ -127,11 +212,11 @@ const MemberCard: React.FC<{ member: Member }> = ({ member }) => {
       </div>
       <div className="flex gap-2">
         {member.status === 'playing' ? (
-          <button className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+          <button className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center pointer-events-none">
             <span className="material-symbols-outlined text-[20px] filled">call</span>
           </button>
         ) : (
-          <button className="w-10 h-10 rounded-full bg-white/5 text-gray-400 hover:text-primary transition-colors flex items-center justify-center">
+          <button className="w-10 h-10 rounded-full bg-white/5 text-gray-400 flex items-center justify-center pointer-events-none">
             <span className="material-symbols-outlined text-[20px]">chat_bubble</span>
           </button>
         )}

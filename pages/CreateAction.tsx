@@ -1,9 +1,10 @@
 
 import React from 'react';
+import { AppTab } from '../types';
 
 interface Props {
   onBack: () => void;
-  onSelect: () => void;
+  onSelect: (tab: AppTab) => void;
 }
 
 const CreateAction: React.FC<Props> = ({ onBack, onSelect }) => {
@@ -23,26 +24,29 @@ const CreateAction: React.FC<Props> = ({ onBack, onSelect }) => {
             desc: '함께 랠리를 즐길 멤버들을 모집합니다.', 
             icon: 'sports_tennis', 
             color: 'bg-primary text-black',
-            detail: '코트 예약 정보와 시간을 설정하세요.'
+            detail: '코트 예약 정보와 시간을 설정하세요.',
+            tab: AppTab.CREATE_MATCH
           },
           { 
             title: '커뮤니티 글쓰기', 
             desc: '클럽 멤버들과 소소한 일상을 공유하세요.', 
             icon: 'edit_note', 
             color: 'bg-blue-500 text-white',
-            detail: '사진과 함께 소식을 전해보세요.'
+            detail: '사진과 함께 소식을 전해보세요.',
+            tab: AppTab.WRITE_POST
           },
           { 
             title: '매치 결과 기록', 
             desc: '오늘 치른 경기의 스코어를 기록합니다.', 
             icon: 'leaderboard', 
             color: 'bg-orange-500 text-white',
-            detail: '상대방과 합의된 점수를 입력하세요.'
+            detail: '상대방과 합의된 점수를 입력하세요.',
+            tab: AppTab.RECORD_SCORE
           },
         ].map((action, idx) => (
           <button 
             key={idx}
-            onClick={onSelect}
+            onClick={() => onSelect(action.tab)}
             className="w-full bg-surface border border-white/5 p-6 rounded-[32px] flex items-start gap-5 hover:border-primary/40 hover:bg-surface-highlight transition-all group text-left"
           >
             <div className={`w-14 h-14 rounded-2xl ${action.color} flex items-center justify-center shadow-lg shrink-0 group-hover:scale-110 transition-transform`}>
